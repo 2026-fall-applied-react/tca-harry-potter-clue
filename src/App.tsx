@@ -14,6 +14,7 @@ import {
 } from "./GameResults.ts";
 import { useState, useEffect } from "react";
 import localforage from "localforage";
+import logo from "./assets/logo.png";
 
 const dummyGameResults: GameResult[] = [
   {
@@ -172,6 +173,14 @@ const App = () => {
   return (
     <div className="min-h-screen" data-theme={theme}>
       <div className="navbar bg-base-100 shadow-sm">
+        {/* Logo drawing used as a mask over bg-base-content, so it follows the theme */}
+        <div
+          role="img"
+          aria-label="Logo"
+          className="mr-3 h-10 w-10 bg-base-content [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat] [-webkit-mask-size:contain] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat]"
+          style={{ maskImage: `url(${logo})`, WebkitMaskImage: `url(${logo})` }}
+        />
+
         <p className="font-bold text-xl">{title}</p>
 
         {/* Pill toggle: both symbols always visible, active one gets a themed circle */}
