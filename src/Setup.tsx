@@ -218,17 +218,23 @@ export const Setup: React.FC<SetupProps> = ({
               onChange={(e) => {
                 const checked = e.target.checked;
 
-                setAvailablePlayers((players) =>
-                  players.map((player) =>
-                    player.name === x.name
-                      ? {
-                          ...player,
-                          checked,
-                          character: checked ? player.character : "",
-                        }
-                      : player,
-                  ),
-                );
+                setAvailablePlayers((players) => {
+                  // Toggled player with updated state
+                  const toggled = {
+                    ...x,
+                    checked,
+                    character: checked ? x.character : ("" as const),
+                  };
+                  const others = players.filter((p) => p.name !== x.name);
+
+                  // Checked players keep their order, toggled player takes
+                  // the next open spot, unchecked players follow
+                  return [
+                    ...others.filter((p) => p.checked),
+                    toggled,
+                    ...others.filter((p) => !p.checked),
+                  ];
+                });
 
                 {
                   /* Open character picker modal */
