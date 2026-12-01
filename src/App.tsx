@@ -99,6 +99,31 @@ const dummyGameResults: GameResult[] = [
 const DEFAULT_THEME = "gryffindor-light";
 const OTHER_THEME = "slytherin-dark";
 
+// Shared SVG props; currentColor lets the circle styles control icon color
+const iconProps = {
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+} as const;
+
+const SunIcon = ({ className }: { className: string }) => (
+  <svg {...iconProps} className={className}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+  </svg>
+);
+
+const MoonIcon = ({ className }: { className: string }) => (
+  <svg {...iconProps} className={className}>
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+  </svg>
+);
+
 const App = () => {
   //
   // react hooks, e.g. useState, useEffect, use*
@@ -149,54 +174,62 @@ const App = () => {
       <div className="navbar bg-base-100 shadow-sm">
         <p className="font-bold text-xl">{title}</p>
 
-        <label className="swap swap-rotate ml-auto">
-          {/* this hidden checkbox controls the state */}
-          <input
-            type="checkbox"
-            checked={theme !== DEFAULT_THEME}
-            onChange={async () => {
-              const savedTheme = await localforage.setItem<string>(
-                "theme",
-                theme === DEFAULT_THEME ? OTHER_THEME : DEFAULT_THEME,
-              );
+        {/* Pill toggle: both symbols always visible, active one gets a themed circle */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={theme === OTHER_THEME}
+          aria-label="Toggle dark mode"
+          // White outline in dark theme so the pill stays visible
+          className={`ml-auto flex items-center gap-1 rounded-full border bg-base-200 p-1 ${
+            theme === OTHER_THEME ? "border-white" : "border-base-300"
+          }`}
+          onClick={async () => {
+            const savedTheme = await localforage.setItem<string>(
+              "theme",
+              theme === DEFAULT_THEME ? OTHER_THEME : DEFAULT_THEME,
+            );
 
-              setTheme(savedTheme);
-            }}
-          />
-
-          {/* lion icon - light */}
-          <svg
-            className="swap-on h-7 w-7"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+            setTheme(savedTheme);
+          }}
+        >
+          {/* Sun circle: filled with primary when light theme is active */}
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              theme === DEFAULT_THEME
+                ? "bg-primary text-primary-content"
+                : "text-base-content/50"
+            }`}
           >
-            <path d="M8.2 6.4 6.1 4.2l.3 4C4.9 9.4 4 11.1 4 13c0 4.4 3.6 8 8 8s8-3.6 8-8c0-1.9-.9-3.6-2.4-4.8l.3-4-2.1 2.2A8.6 8.6 0 0 0 12 5.5a8.6 8.6 0 0 0-3.8.9Z" />
-            <path d="M8.3 9.6c.5-1.4 1.9-2.3 3.7-2.3s3.2.9 3.7 2.3v3.7c0 2.5-1.7 4.5-3.7 4.5s-3.7-2-3.7-4.5V9.6Z" />
-            <path d="M9.7 11.3h.1M14.2 11.3h.1M10.7 14.2l1.3.8 1.3-.8M12 15v1.2" />
-          </svg>
-          {/* snake icon - dark */}
-          <svg
-            className="swap-off h-7 w-7"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+          {/* Rotates between swap-on/off whenever this circle's active state changes */}
+          <span
+            className={`swap swap-rotate ${
+              theme === DEFAULT_THEME ? "swap-active" : ""
+            }`}
           >
-            <path d="M9.2 5.5c.8-1.8 2.4-2.7 4.3-2.4l3.3.5-2.1 1.7L17 6.7l-3.5.7c-1.1.2-1.8.8-1.8 1.7 0 1 .9 1.6 2.5 2.2 2.2.9 3.8 2.1 3.8 4.3 0 3.1-2.7 5.2-6.2 5.2-3 0-5.4-1.4-5.4-3.5 0-1.9 1.7-3.1 4.3-3.1h2.5" />
-            <path d="M12.5 5.2h.1M7.2 17.3c1.4 1 3.3 1.3 5.1.8 1.2-.3 2.1-1 2.1-1.9 0-.8-.7-1.4-1.8-1.9" />
-          </svg>
+            <SunIcon className="swap-on h-6 w-6" />
+            <SunIcon className="swap-off h-6 w-6" />
+          </span>
+          </span>
 
-        </label>
+          {/* Moon circle: filled with primary when dark theme is active */}
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              theme === OTHER_THEME
+                ? "bg-success text-success-content"
+                : "text-base-content/50"
+            }`}
+          >
+          <span
+            className={`swap swap-rotate ${
+              theme === OTHER_THEME ? "swap-active" : ""
+            }`}
+          >
+            <MoonIcon className="swap-on h-6 w-6" />
+            <MoonIcon className="swap-off h-6 w-6" />
+          </span>
+          </span>
+        </button>
       </div>
       <div className="p-3">
         <HashRouter>

@@ -6,6 +6,13 @@ import type { Character, GamePlayer } from "./GameResults";
 //* TYPE DEFINITIONS AND CONSTANTS *//
 export const APP_TITLE = "Setup Game";
 
+// Character drawings, loaded once. Each file in assets/characters must be named
+// exactly like its character (e.g. "Harry Potter.png"), or no image will show
+const characterImages = import.meta.glob<string>("./assets/characters/*.png", {
+  eager: true,
+  import: "default",
+});
+
 // Game has a minimum of 3 and maximum of 6 players
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 6;
@@ -74,6 +81,10 @@ export const Setup: React.FC<SetupProps> = ({
           player.character === character,
       ),
   );
+
+  // Character currently shown in the picker, and its drawing as a CSS url()
+  const pickedCharacter = availableCharacters[characterIndex];
+  const pickedImage = `url("${characterImages[`./assets/characters/${pickedCharacter}.png`]}")`;
 
   // Opens the Character Picker Modal
   const openCharacterPicker = (playerName: string) => {
@@ -283,15 +294,18 @@ export const Setup: React.FC<SetupProps> = ({
           </h2>
           <div className="card bg-base-200 w-full">
             <div className="card-body items-center text-center">
-              <div className="flex h-48 w-48 items-center justify-center rounded-lg bg-base-300">
-                <span className="text-5xl font-bold">
-                  {availableCharacters[characterIndex]?.charAt(0)}
-                </span>
-              </div>
+              {/* Pencil drawing used as a mask over bg-base-content, so the
+              linework takes the active theme's text color */}
+              {pickedCharacter && (
+                <div
+                  role="img"
+                  aria-label={pickedCharacter}
+                  className="w-48 aspect-[4/5] bg-base-content [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat] [-webkit-mask-size:contain] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat]"
+                  style={{ maskImage: pickedImage, WebkitMaskImage: pickedImage }}
+                />
+              )}
 
-              <h3 className="card-title mt-3">
-                {availableCharacters[characterIndex]}
-              </h3>
+              <h3 className="card-title mt-3">{pickedCharacter}</h3>
 
               <div
                 className={
@@ -320,9 +334,9 @@ export const Setup: React.FC<SetupProps> = ({
                 <button
                   type="button"
                   className="btn btn-primary btn-lg w-full px-6"
-                  disabled={!availableCharacters[characterIndex]}
+                  disabled={!pickedCharacter}
                   onClick={() => {
-                    const character = availableCharacters[characterIndex];
+                    const character = pickedCharacter;
                     if (!character || characterPickerPlayer === null) {
                       return;
                     }

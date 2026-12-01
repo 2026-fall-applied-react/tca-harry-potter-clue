@@ -37,6 +37,9 @@
   --color-secondary-content: #101310;
   --color-accent: #c4cac7;
   --color-accent-content: #101310;
+  /* Brighter Slytherin green, used for the active dark-mode toggle circle */
+  --color-success: #2a8f4f;
+  --color-success-content: #f1f4f2;
 }
 
 body {
