@@ -116,35 +116,33 @@ export const Setup: React.FC<SetupProps> = ({
     const shouldOpenPicker = !isAtPlayerLimit && (!dupe || !dupe.checked);
     const playerToPickFor = dupe?.name ?? newPlayerName;
 
-    // if dupe, don't add, rather just check
-    // if (dupe) ...
+    setAvailablePlayers((prev) => {
+      // Already checked: nothing to change, keep their spot
+      if (dupe?.checked) return prev;
 
-    // if not a dupe, add it already checked
-    // since likely in front of user ready to play
-    // else (...)
+      // At the limit: add new players unchecked, leave dupes as they are
+      if (isAtPlayerLimit) {
+        return dupe
+          ? prev
+          : [...prev, { name: newPlayerName, checked: false, character: "" }];
+      }
 
-    setAvailablePlayers((prev) => [
-      // handle dupes by just checking them
-      ...prev.map((x) =>
-        x === dupe
-          ? {
-              ...x,
-              checked: x.checked || !isAtPlayerLimit,
-            }
-          : x,
-      ),
+      // Otherwise check the dupe, or add the new player already checked,
+      // placing them after the checked players like the checkbox does
+      const added: AvailablePlayer = {
+        name: newPlayerName,
+        character: "",
+        ...dupe,
+        checked: true,
+      };
+      const others = prev.filter((x) => x !== dupe);
 
-      // now add non dupes
-      ...(dupe
-        ? []
-        : [
-            {
-              name: newPlayerName,
-              checked: !isAtPlayerLimit,
-              character: "" as const,
-            },
-          ]),
-    ]);
+      return [
+        ...others.filter((x) => x.checked),
+        added,
+        ...others.filter((x) => !x.checked),
+      ];
+    });
 
     if (shouldOpenPicker) {
       openCharacterPicker(playerToPickFor);
