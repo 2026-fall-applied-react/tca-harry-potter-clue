@@ -17,87 +17,6 @@ import localforage from "localforage";
 import logo from "./assets/logo.png";
 import { saveGameToCloud, loadGamesFromCloud } from "./tca-cloud-api.ts";
 
-const dummyGameResults: GameResult[] = [
-  {
-    winner: "Leona",
-    players: [
-      {
-        player: "Leona",
-        character: "Harry Potter",
-      },
-      {
-        player: "Zac",
-        character: "Ron Weasley",
-      },
-      {
-        player: "Annali",
-        character: "Luna Lovegood",
-      },
-    ],
-    start: "2026-10-03T22:57:36.195Z",
-    end: "2026-10-03T23:07:36.195Z",
-    mystery: [
-      {
-        who: ["Draco Malfoy"],
-        what: ["Petrificus Totalus"],
-        where: ["Defense Against the Dark Arts"],
-      },
-    ],
-  },
-  {
-    winner: "Zac",
-    players: [
-      {
-        player: "Leona",
-        character: "Harry Potter",
-      },
-      {
-        player: "Zac",
-        character: "Hermione Granger",
-      },
-      {
-        player: "Annali",
-        character: "Luna Lovegood",
-      },
-    ],
-    start: "2026-10-03T22:57:36.195Z",
-    end: "2026-10-03T23:07:36.195Z",
-    mystery: [
-      {
-        who: ["Dolores Umbridge"],
-        what: ["Mandrake"],
-        where: ["Owlery"],
-      },
-    ],
-  },
-  {
-    winner: "Leona",
-    players: [
-      {
-        player: "Leona",
-        character: "Harry Potter",
-      },
-      {
-        player: "Zac",
-        character: "Neville Longbottom",
-      },
-      {
-        player: "Annali",
-        character: "Luna Lovegood",
-      },
-    ],
-    start: "2026-10-03T22:57:36.195Z",
-    end: "2026-10-03T23:07:36.195Z",
-    mystery: [
-      {
-        who: ["Lucius Malfoy"],
-        what: ["Vanishing Cabinet"],
-        where: ["Great Hall"],
-      },
-    ],
-  },
-];
-
 const DEFAULT_THEME = "gryffindor-light";
 const OTHER_THEME = "slytherin-dark";
 
@@ -134,9 +53,7 @@ const App = () => {
   // email dialog box initialization
   const emailDialog = useRef<HTMLDialogElement | null>(null);
 
-  // const [gameResults, setGameResults] = useState<GameResult[]>([]);
-  const [gameResults, setGameResults] =
-    useState<GameResult[]>(dummyGameResults);
+  const [gameResults, setGameResults] = useState<GameResult[]>([]);
 
   const [theme, setTheme] = useState(DEFAULT_THEME);
 
@@ -179,6 +96,24 @@ const App = () => {
       ignore = true;
     };
   }, []);
+
+    useEffect(() => {
+    const loadGameResults = async () => {
+      const savedGameResults = (await loadGamesFromCloud(emailForCloudApi,
+        "tca-harry-potter-clue-26f"
+      )) ?? [];
+
+      if (!ignore) {
+        setGameResults(savedGameResults);
+      }
+    };
+    let ignore = false;
+    loadGameResults();
+
+    return () => {
+      ignore = true;
+    };
+  }, [emailForCloudApi]);
 
   //
   // derived or calculated state and helper functions
