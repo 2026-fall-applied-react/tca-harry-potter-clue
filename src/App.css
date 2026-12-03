@@ -9,6 +9,7 @@
   default: true;
   prefersdark: false;
   color-scheme: light;
+  --border: 1px;
   --color-base-100: #fff8e7;
   --color-base-200: #eadbb7;
   --color-base-300: #d1b96f;
@@ -27,6 +28,7 @@
   default: false;
   prefersdark: true;
   color-scheme: dark;
+  --border: 1px;
   --color-base-100: #171b19;
   --color-base-200: #101310;
   --color-base-300: #090b09;
