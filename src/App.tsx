@@ -15,6 +15,7 @@ import {
 import { useState, useEffect, useRef } from "react";
 import localforage from "localforage";
 import logo from "./assets/logo.png";
+import { saveGameToCloud, loadGamesFromCloud } from "./tca-cloud-api.ts";
 
 const dummyGameResults: GameResult[] = [
   {
@@ -141,6 +142,8 @@ const App = () => {
 
   const [emailInDialog, setEmailInDialog] = useState("");
 
+  const [emailForCloudApi, setEmailForCloudApi] = useState("");
+
   useEffect(() => {
     const loadTheme = async () => {
       const savedTheme =
@@ -162,11 +165,11 @@ const App = () => {
 
   useEffect(() => {
     const loadEmail = async () => {
-      const savedEmail =
-        (await localforage.getItem<string>("email")) ?? "";
+      const savedEmail = (await localforage.getItem<string>("email")) ?? "";
 
       if (!ignore) {
         setEmailInDialog(savedEmail);
+        setEmailForCloudApi(savedEmail);
       }
     };
     let ignore = false;
@@ -181,8 +184,25 @@ const App = () => {
   // derived or calculated state and helper functions
   //
 
-  const addNewGameResult = (newGameResult: GameResult) =>
-    setGameResults([...gameResults, newGameResult]);
+  const addNewGameResult = async (newGameResult: GameResult) => {
+    try {
+
+      // Save the new game result to the cloud
+      if (emailForCloudApi.length > 0) {
+        await saveGameToCloud(
+          emailForCloudApi,
+          "tca-harry-potter-clue-26f",
+          newGameResult.end,
+          newGameResult
+        )
+      }
+
+      // Optimistically, update the lifted state
+      setGameResults([...gameResults, newGameResult]);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const [title, setTitle] = useState(APP_TITLE);
 
@@ -344,17 +364,21 @@ const App = () => {
             <div className="modal-action">
               <form method="dialog">
                 {/* if there is a button in form, it will close the modal */}
-                <button 
-                className="btn"
-                onClick={
-                  async () => await localforage.setItem(
-                    "email",
-                    emailInDialog,
-                  )
-                }
+                <button
+                  className="btn"
+                  onClick={async () => {
+                    const emailThatWasSaved = await localforage.setItem(
+                      "email",
+                      emailInDialog,
+                    );
+
+                    if (emailThatWasSaved.length > 0) {
+                      setEmailForCloudApi(emailThatWasSaved);
+                    }
+                  }}
                 >
                   Save
-                  </button>
+                </button>
               </form>
             </div>
           </div>
