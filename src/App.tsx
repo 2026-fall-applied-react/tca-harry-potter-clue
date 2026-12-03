@@ -12,7 +12,7 @@ import {
   type GamePlayer,
   type GameResult,
 } from "./GameResults.ts";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import localforage from "localforage";
 import logo from "./assets/logo.png";
 
@@ -130,6 +130,9 @@ const App = () => {
   // react hooks, e.g. useState, useEffect, use*
   //
 
+  // email dialog box initialization
+  const emailDialog = useRef<HTMLDialogElement | null>(null);
+
   // const [gameResults, setGameResults] = useState<GameResult[]>([]);
   const [gameResults, setGameResults] =
     useState<GameResult[]>(dummyGameResults);
@@ -190,9 +193,7 @@ const App = () => {
             strokeWidth={2}
             stroke="currentColor"
             className="size-7"
-            onClick={
-              () => console.log("show the modal here")
-            }
+            onClick={() => emailDialog.current?.showModal()}
           >
             <path
               strokeLinecap="round"
@@ -303,6 +304,28 @@ const App = () => {
             />
           </Routes>
         </HashRouter>
+        <dialog
+          ref={emailDialog}
+          id="emailDialog"
+          className="modal modal-bottom sm:modal-middle"
+        >
+          <div className="modal-box">
+            <h3 className="font-bold text-lg">Hello!</h3>
+            <p className="py-4">
+              Press ESC key or click the button below to close
+            </p>
+            <div className="modal-action">
+              <form method="dialog">
+                {/* if there is a button in form, it will close the modal */}
+                <button 
+                className="btn"
+                >
+                  Close
+                  </button>
+              </form>
+            </div>
+          </div>
+        </dialog>
       </div>
     </div>
   );
