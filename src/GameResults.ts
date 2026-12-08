@@ -67,8 +67,9 @@ export type GamePlayer = {
 };
 
 // Results from the game, pulls in array of GamePlayer objects for players
+// The mystery as an array of objects as well
 export type GameResult = {
-  winner: string;
+  winner: string | null; // null when nobody won
   players: GamePlayer[];
   mystery: Mystery[];
   start: string;
@@ -122,17 +123,20 @@ export const getGeneralFacts = (games: GameResult[]): GeneralFacts => {
 
   // Calculations for General facts relating to game duration and recent game
   const nowForCalcs = Date.now();
-
   const gamesLastPlayedInMS = games.map((x) => nowForCalcs - Date.parse(x.end));
-
   const mostRecentGameInMs = Math.min(...gamesLastPlayedInMS);
-
   const gameDurationsInMS = games.map(
     (x) => Date.parse(x.end) - Date.parse(x.start),
   );
 
+  const playedToday =
+    new Date(nowForCalcs - mostRecentGameInMs).toDateString() ===
+    new Date(nowForCalcs).toDateString();
+
   return {
-    lastPlayed: `${formatLastPlayed(mostRecentGameInMs)} ago`,
+    lastPlayed: playedToday
+      ? "Today"
+      : `${formatLastPlayed(mostRecentGameInMs)} ago`,
     totalGames: games.length,
     shortestGame: formatGameDuration(Math.min(...gameDurationsInMS)),
     longestGame: formatGameDuration(Math.max(...gameDurationsInMS)),
@@ -198,6 +202,64 @@ export const getPreviousPlayers = (games: GameResult[]): string[] =>
     // sorted alphabetically
     .sort((a, b) => a.localeCompare(b));
 
+//* EVILBOARD *//
+
+export type EvilCombo = {
+  item: Item;
+  room: Room;
+  count: number;
+};
+
+export type EvilboardEntry = {
+  villain: Suspect;
+  crimes: number;
+  share: number; // crimes / total games
+  combos: EvilCombo[]; // most frequent item + room pairings first
+};
+
+// Build the evilboard: how often each suspect was the culprit and with what/where
+export const getEvilboard = (games: GameResult[]): EvilboardEntry[] => {
+  const crimes = games.flatMap((g) =>
+    g.mystery.flatMap((m) =>
+      m.who.flatMap((villain) =>
+        m.what.flatMap((item) =>
+          m.where.map((room) => ({ villain, item, room })),
+        ),
+      ),
+    ),
+  );
+
+  return SUSPECTS.map((villain) => {
+    const mine = crimes.filter((c) => c.villain === villain);
+    const combos = mine
+      .filter(
+        (c, i) =>
+          i === mine.findIndex((d) => d.item === c.item && d.room === c.room),
+      )
+      .map((c) => ({
+        item: c.item,
+        room: c.room,
+        count: mine.filter((d) => d.item === c.item && d.room === c.room)
+          .length,
+      }))
+      .sort(
+        (a, b) =>
+          b.count - a.count ||
+          a.item.localeCompare(b.item) ||
+          a.room.localeCompare(b.room),
+      );
+
+    return {
+      villain,
+      crimes: mine.length,
+      share: games.length > 0 ? mine.length / games.length : 0,
+      combos,
+    };
+  })
+    .filter((x) => x.crimes > 0)
+    .sort((a, b) => b.crimes - a.crimes || a.villain.localeCompare(b.villain));
+};
+
 //* HELPER FUNCTIONS *//
 
 // Get each "row" in the leaderboard for building it in getLeaderboard
@@ -262,6 +324,9 @@ export const getWinStreaks = (games: GameResult[]): PlayerStreak[] => {
       chronological
         .filter((g) => g.players.some((p) => p.player === player))
         .forEach((g) => {
+          // No winner: treated like a game the player sat out
+          if (g.winner === null) return;
+
           if (g.winner === player) {
             run = [
               ...run,

@@ -118,6 +118,24 @@ export const Play: React.FC<PlayProps> = ({
           {x.player} Won
         </button>
       ))}
+        <button
+          disabled={!mysteryComplete}
+          className="btn btn-soft btn-error btn-lg mt-3 w-full lg:w-64"
+          onClick={() => {
+            if (who === "" || what === "" || where === "") return;
+
+            addNewGameResult({
+              players: currentPlayers,
+              winner: null,
+              start: startTimestamp,
+              end: new Date().toISOString(),
+              mystery: [{ who: [who], what: [what], where: [where] }],
+            });
+            nav(-2);
+          }}
+        >
+          Nobody Won
+        </button>
       </fieldset>
     </div>
   );

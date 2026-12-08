@@ -5,6 +5,7 @@ import { Setup } from "./Setup.tsx";
 import { Play } from "./Play.tsx";
 import {
   getDurationsByPlayerCount,
+  getEvilboard,
   getGeneralFacts,
   getLeaderboard,
   getPreviousPlayers,
@@ -154,11 +155,14 @@ const App = () => {
         <div
           role="img"
           aria-label="Logo"
-          className="mr-3 h-10 w-10 bg-base-content [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat] [-webkit-mask-size:contain] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat]"
+          className="mr-3 h-10 w-10 bg-base-content mask-contain mask-center mask-no-repeat [-webkit-mask-size:contain] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat]"
           style={{ maskImage: `url(${logo})`, WebkitMaskImage: `url(${logo})` }}
         />
 
+        {/* Title of the App */}
         <p className="font-bold text-xl">{title}</p>
+
+        {/* Gear Icon For Inputting an email to save game results */}
         <div className="flex flex-row ml-auto gap-1 mr-3">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -253,6 +257,7 @@ const App = () => {
                     gameResults,
                   )}
                   winStreaks={getWinStreaks(gameResults)}
+                  evilboard={getEvilboard(gameResults)}
                 />
               }
             />

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import type { DurationByPlayerCountEntry, GeneralFacts, LeaderboardEntry, PlayerStreak } from "./GameResults";
+import type { DurationByPlayerCountEntry, EvilboardEntry, GeneralFacts, LeaderboardEntry, PlayerStreak } from "./GameResults";
 import { MIN_STREAK_LENGTH } from "./GameResults";
 import { useEffect, useRef, useState } from "react";
 
@@ -29,6 +29,7 @@ type HomeProps = {
   generalFacts: GeneralFacts;
   durationsByPlayerCount: DurationByPlayerCountEntry[];
   winStreaks: PlayerStreak[];
+  evilboard: EvilboardEntry[];
 };
 
 export const Home: React.FC<HomeProps> = ({ 
@@ -37,10 +38,13 @@ export const Home: React.FC<HomeProps> = ({
   generalFacts,
   durationsByPlayerCount,
   winStreaks,
+  evilboard,
  }) => {
   const nav = useNavigate();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const evilDialogRef = useRef<HTMLDialogElement>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
+  const [selectedVillain, setSelectedVillain] = useState<string | null>(null);
 
   //
   // react hooks
@@ -55,6 +59,13 @@ export const Home: React.FC<HomeProps> = ({
   //
 
   const selectedStreak = winStreaks.find((x) => x.player === selectedPlayer);
+
+  const selectedEvil = evilboard.find((x) => x.villain === selectedVillain);
+
+  const showVillainDetails = (villain: string) => {
+    setSelectedVillain(villain);
+    evilDialogRef.current?.showModal();
+  };
 
   const showDetails = (player: string) => {
     setSelectedPlayer(player);
@@ -270,7 +281,7 @@ export const Home: React.FC<HomeProps> = ({
           <button>close</button>
         </form>
       </dialog>
-      <div className="card w-full bg-base-100 card-md shadow-lg my-5">
+            <div className="card w-full bg-base-100 card-md shadow-lg my-5">
         <div className="card-body p-0">
           <h2 className="card-title ml-3 mt-3">
             Game Duration by Player Count
@@ -313,6 +324,97 @@ export const Home: React.FC<HomeProps> = ({
           }
         </div>
       </div>
+      <hr className="my-8 border-base-300" />
+      <div className="card w-full bg-base-100 card-md shadow-lg my-5">
+        <div className="card-body p-0">
+          <h2 className="card-title ml-3 mt-3">
+            Evilboard
+          </h2>
+          <p className="ml-3 text-sm opacity-70">
+            How often each villain did it.
+          </p>
+          {
+            evilboard.length === 0
+              ? (
+                  <p className="ml-3 mb-5">
+                    Play a game to see the Evilboard...
+                  </p>
+              )
+              : (
+                  <div className="overflow-x-auto">
+                    <table className="table table-zebra">
+                      <thead>
+                        <tr>
+                          <th>Crimes</th>
+                          <th>Share</th>
+                          <th>Villain</th>
+                          <th><span className="sr-only">Details</span></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {
+                          evilboard.map(
+                            x => (
+                              <tr key={x.villain}>
+                                <td>{x.crimes}</td>
+                                <td>{x.share.toFixed(3)}</td>
+                                <td>{x.villain}</td>
+                                <td>
+                                  <button
+                                    className="btn btn-sm btn-soft px-4"
+                                    onClick={() => showVillainDetails(x.villain)}
+                                  >
+                                    Details
+                                  </button>
+                                </td>
+                              </tr>
+                            )
+                          )
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+              )
+          }
+        </div>
+      </div>
+      <dialog ref={evilDialogRef} className="modal" onClose={() => setSelectedVillain(null)}>
+        <div className="modal-box">
+          <h3 className="text-lg font-bold">
+            {selectedEvil?.villain} — Favorite Crimes
+          </h3>
+          {
+            selectedEvil && (
+              <table className="table table-zebra table-sm mt-4">
+                <thead>
+                  <tr>
+                    <th>Times</th>
+                    <th>Item</th>
+                    <th>Room</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedEvil.combos.map((c) => (
+                    <tr key={c.item + c.room}>
+                      <td>{c.count}</td>
+                      <td>{c.item}</td>
+                      <td>{c.room}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
+          }
+          <div className="modal-action">
+            <form method="dialog">
+              <button className="btn">Close</button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+        </form>
+      </dialog>
     </div>
   );
 };

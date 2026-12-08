@@ -298,7 +298,7 @@ export const Setup: React.FC<SetupProps> = ({
                 <div
                   role="img"
                   aria-label={pickedCharacter}
-                  className="w-48 aspect-[4/5] bg-base-content [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat] [-webkit-mask-size:contain] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat]"
+                  className="w-48 aspect-4/5 bg-base-content mask-contain mask-center mask-no-repeat [-webkit-mask-size:contain] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat]"
                   style={{ maskImage: pickedImage, WebkitMaskImage: pickedImage }}
                 />
               )}
